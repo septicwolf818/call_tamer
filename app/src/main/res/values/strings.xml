@@ -130,7 +130,7 @@
     <string name="settings_language_title">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_language_english">English</string>
-    <string name="settings_language_polish">Polski</string>
+    <string name="settings_language_polish">Polish</string>
     <string name="settings_notify_title">Notifications</string>
     <string name="settings_notify_rejected_desc">Rejected calls</string>
     <string name="settings_notify_silenced_desc">Silenced calls</string>
