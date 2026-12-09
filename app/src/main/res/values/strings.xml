@@ -4,11 +4,11 @@
 
     <!-- Navigation / Top Bar -->
     <string name="nav_back">Back</string>
-    <string name="title_block_a_number">Block a Number</string>
-    <string name="title_set_duration">Set Duration</string>
-    <string name="title_change_duration">Change Duration</string>
-    <string name="title_block_details">Block Details</string>
-    <string name="title_call_history">Call History</string>
+    <string name="title_block_a_number">Block a number</string>
+    <string name="title_set_duration">Set duration</string>
+    <string name="title_change_duration">Change duration</string>
+    <string name="title_block_details">Block details</string>
+    <string name="title_call_history">Call history</string>
     <string name="title_settings">Settings</string>
 
     <!-- Home Screen -->
@@ -28,8 +28,8 @@
     <string name="add_suggestions_label">Matching contacts:</string>
     <string name="add_continue">Continue</string>
     <string name="add_or_pick">Or pick from:</string>
-    <string name="add_from_contacts">From Contacts</string>
-    <string name="add_from_recent_calls">From Recent Calls</string>
+    <string name="add_from_contacts">From contacts</string>
+    <string name="add_from_recent_calls">From recent calls</string>
     <string name="add_recent_header">Recent calls:</string>
 
     <!-- Duration Selection -->
@@ -48,7 +48,7 @@
     <string name="duration_success">Block created successfully!</string>
     <string name="duration_confirm">Confirm</string>
     <string name="duration_cancel">Cancel</string>
-    <string name="duration_next">Choose Time</string>
+    <string name="duration_next">Choose time</string>
     <string name="duration_back">Back</string>
     <string name="duration_time_label">Select time</string>
 
@@ -64,9 +64,9 @@
     <string name="detail_extend_1h">1h</string>
     <string name="detail_extend_2h">2h</string>
     <string name="detail_extend_8h">8h</string>
-    <string name="detail_convert_permanent">Convert to Permanent</string>
-    <string name="detail_convert_temporary">Make Temporary</string>
-    <string name="detail_unblock">Unblock Now</string>
+    <string name="detail_convert_permanent">Convert to permanent</string>
+    <string name="detail_convert_temporary">Make temporary</string>
+    <string name="detail_unblock">Unblock now</string>
     <string name="unblock_confirm_title">Unblock?</string>
     <string name="unblock_confirm_message">This will immediately stop blocking %1$s.</string>
     <string name="unblock_confirm_confirm">Unblock</string>
@@ -79,13 +79,13 @@
     <string name="remaining_less_than_minute">Less than a minute</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_expiry_name">Block Expiry</string>
+    <string name="notification_channel_expiry_name">Block expiry</string>
     <string name="notification_channel_expiry_desc">Notifications when a temporary block expires</string>
-    <string name="notification_block_expired_title">Block Expired</string>
+    <string name="notification_block_expired_title">Block expired</string>
     <string name="notification_block_expired_text">The block on %1$s has expired</string>
-    <string name="notification_channel_blocked_reject_name">Blocked Calls</string>
+    <string name="notification_channel_blocked_reject_name">Blocked calls</string>
     <string name="notification_channel_blocked_reject_desc">Notifications when a call is rejected</string>
-    <string name="notification_channel_blocked_silence_name">Silenced Calls</string>
+    <string name="notification_channel_blocked_silence_name">Silenced calls</string>
     <string name="notification_channel_blocked_silence_desc">Notifications when a call is silenced</string>
     <string name="notification_blocked_title">Call blocked</string>
     <string name="notification_blocked_text">%1$s was blocked</string>
@@ -119,7 +119,7 @@
     <string name="settings_role_not_granted">Not granted</string>
     <string name="settings_role_grant">Grant Call Screening Role</string>
     <string name="settings_change_app">Change default apps</string>
-    <string name="settings_open_app">Open App Settings</string>
+    <string name="settings_open_app">Open app settings</string>
     <string name="settings_background_protection">Allow background operation</string>
     <string name="settings_background_protection_enabled">Background operation allowed</string>
     <string name="settings_background_protection_disabled">Background operation restricted</string>
@@ -147,7 +147,7 @@
     <string name="onboarding_welcome_body">Temporarily block unwanted calls without adding numbers to a permanent blacklist. Blocks expire automatically.</string>
     <string name="onboarding_permissions_title">Permissions needed</string>
     <string name="onboarding_permissions_body">• Call Screening role - to screen and block incoming calls\n• Notifications - for block expiry alerts\n• Contacts - to pick numbers from your address book\n• Call Log - to block numbers from recent calls</string>
-    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_checking">Checking permissions…</string>
 
     <string name="onboarding_role_title">Call Screening Role</string>
@@ -157,15 +157,15 @@
 
     <string name="onboarding_notif_title">Notifications</string>
     <string name="onboarding_notif_body">CallTamer sends a notification when a temporary block expires so you know it\'s been lifted. Without this, you\'d have to open the app to check.</string>
-    <string name="onboarding_notif_allow">Allow Notifications</string>
+    <string name="onboarding_notif_allow">Allow notifications</string>
 
-    <string name="onboarding_contacts_title">Contacts Access</string>
+    <string name="onboarding_contacts_title">Contacts access</string>
     <string name="onboarding_contacts_body">When creating a block, you can pick a number directly from your contacts book instead of typing it manually. This permission lets CallTamer read the phone number from the contact you select. Your contacts list never leaves your device.</string>
-    <string name="onboarding_contacts_allow">Allow Contacts Access</string>
+    <string name="onboarding_contacts_allow">Allow contacts access</string>
 
-    <string name="onboarding_calllog_title">Call Log Access</string>
+    <string name="onboarding_calllog_title">Call log access</string>
     <string name="onboarding_calllog_body">When creating a block, you can pick a number from your recent incoming or outgoing calls. This permission lets CallTamer read the number and timestamp from your call log. Your call history never leaves your device.</string>
-    <string name="onboarding_calllog_allow">Allow Call Log Access</string>
+    <string name="onboarding_calllog_allow">Allow call log access</string>
 
     <string name="onboarding_skip">Skip - I\'ll do this later</string>
     <string name="onboarding_complete_title">You\'re all set!</string>
