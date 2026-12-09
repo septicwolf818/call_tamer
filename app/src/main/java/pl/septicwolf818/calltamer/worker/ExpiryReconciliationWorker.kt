@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
  * and cleans them up. Runs every 15 minutes as a safety net for any alarms
  * that were missed due to doze mode, reboot timing, or other edge cases.
  *
- * This is NOT the primary expiry mechanism — AlarmManager provides exact
+ * This is NOT the primary expiry mechanism - AlarmManager provides exact
  * expiry. This worker catches any drifted/missed cases.
  */
 @HiltWorker
