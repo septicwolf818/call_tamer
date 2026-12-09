@@ -207,12 +207,14 @@ private fun BlockRuleCard(
                     Spacer(Modifier.width(8.dp))
                     BehaviorBadge(rule.behavior)
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = formatRemaining(rule.expiresAt, currentTimeMillis),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (rule.blockType == BlockType.TEMPORARY) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = formatRemaining(rule.expiresAt, currentTimeMillis),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
