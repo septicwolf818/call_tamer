@@ -9,6 +9,7 @@ import javax.inject.Inject
 
 enum class PermissionStepType {
     SCREENING_ROLE,
+    PHONE_CALL_FGS,
     NOTIFICATIONS,
     CONTACTS,
     CALL_LOG

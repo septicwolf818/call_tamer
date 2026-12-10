@@ -82,7 +82,10 @@
     <string name="notification_channel_screening_name">Screening</string>
     <string name="notification_channel_screening_desc">CallTamer is actively screening calls in the background</string>
     <string name="screening_active_title">CallTamer active</string>
-    <string name="screening_active_text">%1$d active block(s) — screening is on</string>
+    <plurals name="screening_active_text">
+        <item quantity="one">%1$d active block, screening is on</item>
+        <item quantity="other">%1$d active blocks, screening is on</item>
+    </plurals>
     <string name="notification_channel_expiry_name">Block expiry</string>
     <string name="notification_channel_expiry_desc">Notifications when a temporary block expires</string>
     <string name="notification_block_expired_title">Block expired</string>
@@ -127,6 +130,9 @@
     <string name="settings_background_protection">Allow background operation</string>
     <string name="settings_background_protection_enabled">Background operation allowed</string>
     <string name="settings_background_protection_disabled">Background operation restricted</string>
+    <string name="settings_background_service">Background service permission</string>
+    <string name="settings_background_service_granted">Background service granted</string>
+    <string name="settings_background_service_not_granted">Background service not granted</string>
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_system">System default</string>
     <string name="settings_theme_light">Light</string>
@@ -150,7 +156,7 @@
     <string name="onboarding_welcome_title">Welcome to CallTamer</string>
     <string name="onboarding_welcome_body">Temporarily block unwanted calls without adding numbers to a permanent blacklist. Blocks expire automatically.</string>
     <string name="onboarding_permissions_title">Permissions needed</string>
-    <string name="onboarding_permissions_body">• Call Screening role - to screen and block incoming calls\n• Notifications - for block expiry alerts\n• Contacts - to pick numbers from your address book\n• Call Log - to block numbers from recent calls</string>
+    <string name="onboarding_permissions_body">• Call Screening role - to screen and block incoming calls\n• Background service - to keep call screening and block expiry running in the background\n• Notifications - for block expiry alerts\n• Contacts - to pick numbers from your address book\n• Call Log - to block numbers from recent calls</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_checking">Checking permissions…</string>
 
@@ -170,6 +176,11 @@
     <string name="onboarding_calllog_title">Call log access</string>
     <string name="onboarding_calllog_body">When creating a block, you can pick a number from your recent incoming or outgoing calls. This permission lets CallTamer read the number and timestamp from your call log. Your call history never leaves your device.</string>
     <string name="onboarding_calllog_allow">Allow call log access</string>
+
+    <string name="onboarding_phonecall_title">Background service</string>
+    <string name="onboarding_phonecall_body">CallTamer runs a background service that keeps call screening and block expiry notifications alive even after you close the app. This permission is required for the service to run while your phone is in use.</string>
+    <string name="onboarding_phonecall_allow">Allow background service</string>
+
 
     <string name="onboarding_skip">Skip - I\'ll do this later</string>
     <string name="onboarding_complete_title">You\'re all set!</string>

@@ -100,7 +100,13 @@ class NotificationHelper @Inject constructor(
         val notification = NotificationCompat.Builder(context, CHANNEL_SCREENING)
             .setSmallIcon(R.drawable.ic_stat_blocked)
             .setContentTitle(context.getString(R.string.screening_active_title))
-            .setContentText(context.getString(R.string.screening_active_text, count))
+            .setContentText(
+                context.resources.getQuantityString(
+                    R.plurals.screening_active_text,
+                    count,
+                    count
+                )
+            )
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(appPendingIntent())
             .setOngoing(true)
