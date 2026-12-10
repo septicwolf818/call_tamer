@@ -1,6 +1,7 @@
 package pl.septicwolf818.calltamer.service
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -26,14 +27,21 @@ class NotificationHelper @Inject constructor(
         const val CHANNEL_EXPIRY = "block_expiry"
         const val CHANNEL_BLOCKED_REJECT = "blocked_calls_rejected"
         const val CHANNEL_BLOCKED_SILENCED = "blocked_calls_silenced"
+        const val CHANNEL_SCREENING = "screening_active"
+
+        const val FGS_NOTIFICATION_ID = 1000
+
         const val DEEP_LINK_SCHEME = "calltamer"
         const val DEEP_LINK_HOST = "block"
+
+        private const val SCREENING_APP_PENDING_INTENT_ID = -1
     }
 
     private val defaultImportances = mapOf(
         CHANNEL_EXPIRY to NotificationManager.IMPORTANCE_DEFAULT,
         CHANNEL_BLOCKED_REJECT to NotificationManager.IMPORTANCE_HIGH,
-        CHANNEL_BLOCKED_SILENCED to NotificationManager.IMPORTANCE_LOW
+        CHANNEL_BLOCKED_SILENCED to NotificationManager.IMPORTANCE_LOW,
+        CHANNEL_SCREENING to NotificationManager.IMPORTANCE_LOW
     )
 
     init {
@@ -41,28 +49,18 @@ class NotificationHelper @Inject constructor(
     }
 
     private fun createChannels() {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        ensureChannel(
-            manager = manager,
-            id = CHANNEL_EXPIRY,
-            name = context.getString(R.string.notification_channel_expiry_name),
-            description = context.getString(R.string.notification_channel_expiry_desc),
-            importance = defaultImportances.getValue(CHANNEL_EXPIRY)
-        )
-        ensureChannel(
-            manager = manager,
-            id = CHANNEL_BLOCKED_REJECT,
-            name = context.getString(R.string.notification_channel_blocked_reject_name),
-            description = context.getString(R.string.notification_channel_blocked_reject_desc),
-            importance = defaultImportances.getValue(CHANNEL_BLOCKED_REJECT)
-        )
-        ensureChannel(
-            manager = manager,
-            id = CHANNEL_BLOCKED_SILENCED,
-            name = context.getString(R.string.notification_channel_blocked_silence_name),
-            description = context.getString(R.string.notification_channel_blocked_silence_desc),
-            importance = defaultImportances.getValue(CHANNEL_BLOCKED_SILENCED)
-        )
+        createChannel(CHANNEL_EXPIRY,
+            context.getString(R.string.notification_channel_expiry_name),
+            context.getString(R.string.notification_channel_expiry_desc))
+        createChannel(CHANNEL_BLOCKED_REJECT,
+            context.getString(R.string.notification_channel_blocked_reject_name),
+            context.getString(R.string.notification_channel_blocked_reject_desc))
+        createChannel(CHANNEL_BLOCKED_SILENCED,
+            context.getString(R.string.notification_channel_blocked_silence_name),
+            context.getString(R.string.notification_channel_blocked_silence_desc))
+        createChannel(CHANNEL_SCREENING,
+            context.getString(R.string.notification_channel_screening_name),
+            context.getString(R.string.notification_channel_screening_desc))
     }
 
     fun isChannelEnabled(channelId: String): Boolean {
@@ -82,24 +80,44 @@ class NotificationHelper @Inject constructor(
         manager.createNotificationChannel(channel)
     }
 
-    private fun ensureChannel(
-        manager: NotificationManager,
-        id: String,
-        name: String,
-        description: String,
-        importance: Int
-    ) {
+    private fun createChannel(id: String, name: String, description: String) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val existing = manager.getNotificationChannel(id)
         if (existing != null && existing.name != name) {
             manager.deleteNotificationChannel(id)
         }
         if (manager.getNotificationChannel(id) == null) {
+            val importance = defaultImportances[id] ?: NotificationManager.IMPORTANCE_LOW
             manager.createNotificationChannel(
                 NotificationChannel(id, name, importance).apply {
                     this.description = description
                 }
             )
         }
+    }
+
+    fun buildScreeningNotification(count: Int): Notification {
+        val notification = NotificationCompat.Builder(context, CHANNEL_SCREENING)
+            .setSmallIcon(R.drawable.ic_stat_blocked)
+            .setContentTitle(context.getString(R.string.screening_active_title))
+            .setContentText(context.getString(R.string.screening_active_text, count))
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setContentIntent(appPendingIntent())
+            .setOngoing(true)
+            .build()
+        return notification
+    }
+
+    private fun appPendingIntent(): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        return PendingIntent.getActivity(
+            context,
+            SCREENING_APP_PENDING_INTENT_ID,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     fun notifyCallBlocked(ruleId: Long, displayName: String, behavior: BlockBehavior) {

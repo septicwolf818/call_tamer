@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import pl.septicwolf818.calltamer.service.BlockExpiryReceiver
 import javax.inject.Inject
@@ -39,12 +40,12 @@ class BlockExpiryScheduler @Inject constructor(
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             expiresAtMillis,
             pendingIntent
         )
+        Log.i("BlockExpiryScheduler", "scheduleExpiry ruleId=$ruleId at=$expiresAtMillis (now=${System.currentTimeMillis()})")
     }
 
     fun cancelExpiry(ruleId: Long) {
@@ -56,9 +57,11 @@ class BlockExpiryScheduler @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         alarmManager.cancel(pendingIntent)
+        Log.i("BlockExpiryScheduler", "cancelExpiry ruleId=$ruleId")
     }
 
     fun rescheduleAll(rules: List<LongPair>) {
+        Log.i("BlockExpiryScheduler", "rescheduleAll count=${rules.size}")
         for ((ruleId, expiresAt) in rules) {
             scheduleExpiry(ruleId, expiresAt)
         }
