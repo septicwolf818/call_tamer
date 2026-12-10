@@ -33,10 +33,16 @@ Every handled call is saved to your call history, where you can review or block 
 
 ## Screenshots
 
+Captured on an Android virtual device with the app set to English and the light theme.
+
 <table>
   <tr>
     <td align="center"><img src="screenshots/home.png" width="220" alt="Active temporary and permanent call blocks"><br><sub>Active blocks</sub></td>
+    <td align="center"><img src="screenshots/block_setup.png" width="220" alt="Choose call behavior and block duration"><br><sub>Block setup</sub></td>
     <td align="center"><img src="screenshots/block_details.png" width="220" alt="Temporary block details, expiry, behavior controls, and unblock action"><br><sub>Block details</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/recent_calls.png" width="220" alt="Choose a number from recent calls"><br><sub>Pick from recent calls</sub></td>
     <td align="center"><img src="screenshots/history.png" width="220" alt="Recent call history with activity stats"><br><sub>Call history</sub></td>
     <td align="center"><img src="screenshots/settings.png" width="220" alt="Settings with light theme and English selected"><br><sub>Light theme &amp; language</sub></td>
   </tr>
