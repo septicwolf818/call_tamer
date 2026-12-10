@@ -36,7 +36,7 @@ Every handled call is saved to your call history, where you can review or block 
 <table>
   <tr>
     <td align="center"><img src="screenshots/home.png" width="220" alt="Active temporary and permanent call blocks"><br><sub>Active blocks</sub></td>
-    <td align="center"><img src="screenshots/block_detail.png" width="220" alt="Temporary block details and expiry controls"><br><sub>Temporary block details</sub></td>
+    <td align="center"><img src="screenshots/block_details.png" width="220" alt="Temporary block details, expiry, behavior controls, and unblock action"><br><sub>Block details</sub></td>
     <td align="center"><img src="screenshots/history.png" width="220" alt="Recent call history with activity stats"><br><sub>Call history</sub></td>
     <td align="center"><img src="screenshots/settings.png" width="220" alt="Settings with light theme and English selected"><br><sub>Light theme &amp; language</sub></td>
   </tr>
