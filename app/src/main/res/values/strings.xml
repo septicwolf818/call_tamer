@@ -79,6 +79,10 @@
     <string name="remaining_less_than_minute">Less than a minute</string>
 
     <!-- Notifications -->
+    <string name="notification_channel_screening_name">Screening</string>
+    <string name="notification_channel_screening_desc">CallTamer is actively screening calls in the background</string>
+    <string name="screening_active_title">CallTamer active</string>
+    <string name="screening_active_text">%1$d active block(s) — screening is on</string>
     <string name="notification_channel_expiry_name">Block expiry</string>
     <string name="notification_channel_expiry_desc">Notifications when a temporary block expires</string>
     <string name="notification_block_expired_title">Block expired</string>
