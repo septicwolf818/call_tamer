@@ -1,9 +1,11 @@
 package pl.septicwolf818.calltamer.ui.settings
 
+import android.Manifest
 import android.app.role.RoleManager
 import android.app.LocaleManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.LocaleList
 import android.provider.Settings
@@ -48,6 +50,10 @@ class SettingsViewModel @Inject constructor(
     val isIgnoringBatteryOptimizations: StateFlow<Boolean> =
         _isIgnoringBatteryOptimizations.asStateFlow()
 
+    private val _hasPhoneCallFgsPermission = MutableStateFlow(false)
+    val hasPhoneCallFgsPermission: StateFlow<Boolean> =
+        _hasPhoneCallFgsPermission.asStateFlow()
+
     val activeBlockCount: StateFlow<Int> = blockRepository.observeActiveRules()
         .map { it.size }
         .stateIn(
@@ -65,6 +71,7 @@ class SettingsViewModel @Inject constructor(
         checkRoleStatus()
         refreshNotificationChannels()
         refreshBatteryOptimizationStatus()
+        refreshPhoneCallFgsPermission()
     }
 
     fun refreshNotificationChannels() {
@@ -146,5 +153,12 @@ class SettingsViewModel @Inject constructor(
             _isIgnoringBatteryOptimizations.value =
                 powerManager.isIgnoringBatteryOptimizations(context.packageName)
         }
+    }
+
+    fun refreshPhoneCallFgsPermission() {
+        _hasPhoneCallFgsPermission.value =
+            context.checkSelfPermission(
+                Manifest.permission.FOREGROUND_SERVICE_PHONE_CALL
+            ) == PackageManager.PERMISSION_GRANTED
     }
 }

@@ -1,7 +1,11 @@
 package pl.septicwolf818.calltamer.ui.settings
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,8 +63,13 @@ fun SettingsScreen(
     val notifyBlockExpiry by viewModel.notifyBlockExpiry.collectAsStateWithLifecycle()
     val activeBlockCount by viewModel.activeBlockCount.collectAsStateWithLifecycle()
     val isIgnoringBatteryOptimizations by viewModel.isIgnoringBatteryOptimizations.collectAsStateWithLifecycle()
+    val hasPhoneCallFgsPermission by viewModel.hasPhoneCallFgsPermission.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val requestRole = rememberCallScreeningRoleRequester { viewModel.checkRoleStatus() }
+
+    val phoneCallFgsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { viewModel.refreshPhoneCallFgsPermission() }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -69,6 +78,7 @@ fun SettingsScreen(
                 viewModel.checkRoleStatus()
                 viewModel.refreshNotificationChannels()
                 viewModel.refreshBatteryOptimizationStatus()
+                viewModel.refreshPhoneCallFgsPermission()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -100,7 +110,9 @@ fun SettingsScreen(
                 context,
                 requestRole,
                 viewModel,
-                isIgnoringBatteryOptimizations
+                isIgnoringBatteryOptimizations,
+                hasPhoneCallFgsPermission,
+                { phoneCallFgsLauncher.launch(Manifest.permission.FOREGROUND_SERVICE_PHONE_CALL) }
             )
             Spacer(Modifier.height(16.dp))
             SummaryCard(activeBlockCount)
@@ -138,7 +150,9 @@ private fun RoleCard(
     context: android.content.Context,
     requestRole: () -> Unit,
     viewModel: SettingsViewModel,
-    isIgnoringBatteryOptimizations: Boolean
+    isIgnoringBatteryOptimizations: Boolean,
+    hasPhoneCallFgsPermission: Boolean,
+    requestFgsPermission: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -218,6 +232,35 @@ private fun RoleCard(
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        if (hasPhoneCallFgsPermission) {
+                            viewModel.refreshPhoneCallFgsPermission()
+                        } else {
+                            requestFgsPermission()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.settings_background_service))
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = if (hasPhoneCallFgsPermission) {
+                        stringResource(R.string.settings_background_service_granted)
+                    } else {
+                        stringResource(R.string.settings_background_service_not_granted)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (hasPhoneCallFgsPermission) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
                     }
                 )
             }

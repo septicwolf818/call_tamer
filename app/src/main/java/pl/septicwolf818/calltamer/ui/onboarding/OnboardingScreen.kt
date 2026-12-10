@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -62,6 +63,20 @@ fun OnboardingScreen(
             }
         }
 
+        // The phoneCall FGS type is a dangerous permission on Android 14+ (API 34),
+        // requiring runtime user consent. On builds where it is auto-granted
+        // (prot=normal) the grant state is already true and this step is skipped,
+        // keeping the code correct on stock Android 14+ and silent on builds like
+        // this one.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.FOREGROUND_SERVICE_PHONE_CALL
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            steps.add(PermissionStepType.PHONE_CALL_FGS)
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED
@@ -86,6 +101,10 @@ fun OnboardingScreen(
     }
 
     val notifLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { viewModel.nextStep() }
+
+    val phoneCallFgsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { viewModel.nextStep() }
 
@@ -152,6 +171,20 @@ fun OnboardingScreen(
                         body = stringResource(R.string.onboarding_calllog_body),
                         buttonLabel = stringResource(R.string.onboarding_calllog_allow),
                         onGrant = { callLogLauncher.launch(Manifest.permission.READ_CALL_LOG) },
+                        onSkip = { viewModel.nextStep() }
+                    )
+                    PermissionStepType.PHONE_CALL_FGS -> PermissionStep(
+                        icon = { Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(80.dp), tint = MaterialTheme.colorScheme.primary) },
+                        title = stringResource(R.string.onboarding_phonecall_title),
+                        body = stringResource(R.string.onboarding_phonecall_body),
+                        buttonLabel = stringResource(R.string.onboarding_phonecall_allow),
+                        onGrant = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                phoneCallFgsLauncher.launch(Manifest.permission.FOREGROUND_SERVICE_PHONE_CALL)
+                            } else {
+                                viewModel.nextStep()
+                            }
+                        },
                         onSkip = { viewModel.nextStep() }
                     )
                     PermissionStepType.SCREENING_ROLE -> Unit

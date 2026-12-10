@@ -79,6 +79,16 @@
     <string name="remaining_less_than_minute">Mniej niż minutę</string>
 
     <!-- Notifications -->
+    <string name="notification_channel_screening_name">Ochrona połączeń</string>
+    <string name="notification_channel_screening_desc">CallTamer aktywnie kontroluje połączenia w tle</string>
+    <string name="screening_active_title">CallTamer aktywny</string>
+    <plurals name="screening_active_text">
+        <item quantity="zero">Brak aktywnych blokad, screening wyłączony</item>
+        <item quantity="one">%1$d aktywna blokada, screening włączony</item>
+        <item quantity="few">%1$d aktywne blokady, screening włączony</item>
+        <item quantity="many">%1$d aktywnych blokad, screening włączony</item>
+        <item quantity="other">%1$d aktywnych blokad, screening włączony</item>
+    </plurals>
     <string name="notification_channel_expiry_name">Wygaśnięcie blokady</string>
     <string name="notification_channel_expiry_desc">Powiadomienia, gdy tymczasowa blokada wygaśnie</string>
     <string name="notification_block_expired_title">Blokada wygasła</string>
@@ -123,6 +133,9 @@
     <string name="settings_background_protection">Zezwól na działanie w tle</string>
     <string name="settings_background_protection_enabled">Działanie w tle dozwolone</string>
     <string name="settings_background_protection_disabled">Działanie w tle ograniczone</string>
+    <string name="settings_background_service">Uprawnienie do usługi tła</string>
+    <string name="settings_background_service_granted">Usługa tła przyznana</string>
+    <string name="settings_background_service_not_granted">Usługa tła nieprzyznana</string>
     <string name="settings_theme_title">Motyw</string>
     <string name="settings_theme_system">Systemowy</string>
     <string name="settings_theme_light">Jasny</string>
@@ -146,7 +159,7 @@
     <string name="onboarding_welcome_title">Witaj w CallTamer</string>
     <string name="onboarding_welcome_body">Tymczasowo blokuj niechciane połączenia bez dodawania numerów do stałej czarnej listy. Blokady wygasają automatycznie.</string>
     <string name="onboarding_permissions_title">Wymagane uprawnienia</string>
-    <string name="onboarding_permissions_body">• Rola Call Screening - do blokowania przychodzących połączeń\n• Powiadomienia - o wygaśnięciu blokady\n• Kontakty - do wybierania numerów z książki adresowej\n• Dziennik połączeń - do blokowania numerów z ostatnich połączeń</string>
+    <string name="onboarding_permissions_body">• Rola Call Screening - do blokowania przychodzących połączeń\n• Usługa tła - aby screening połączeń i wygaśnięcia blokad działały w tle\n• Powiadomienia - o wygaśnięciu blokady\n• Kontakty - do wybierania numerów z książki adresowej\n• Dziennik połączeń - do blokowania numerów z ostatnich połączeń</string>
     <string name="onboarding_get_started">Rozpocznij</string>
     <string name="onboarding_checking">Sprawdzanie uprawnień…</string>
 
@@ -166,6 +179,10 @@
     <string name="onboarding_calllog_title">Dostęp do dziennika połączeń</string>
     <string name="onboarding_calllog_body">Podczas blokowania numeru możesz wybrać go z ostatnich połączeń przychodzących lub wychodzących. To uprawnienie pozwala CallTamer odczytać numer i czas z dziennika połączeń. Twoja historia połączeń nigdy nie opuści urządzenia.</string>
     <string name="onboarding_calllog_allow">Zezwól na dostęp do dziennika połączeń</string>
+
+    <string name="onboarding_phonecall_title">Usługa tła</string>
+    <string name="onboarding_phonecall_body">CallTamer uruchamia usługę tła, która utrzymuje screening połączeń i powiadomienia o wygaśnięciu blokad, nawet po zamknięciu aplikacji. To uprawnienie jest wymagane, aby usługa działała w tle.</string>
+    <string name="onboarding_phonecall_allow">Zezwól na usługę tła</string>
 
     <string name="onboarding_skip">Pomiń - zrobię to później</string>
     <string name="onboarding_complete_title">Gotowe!</string>

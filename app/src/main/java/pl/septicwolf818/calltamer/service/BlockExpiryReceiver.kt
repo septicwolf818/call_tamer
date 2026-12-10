@@ -25,7 +25,6 @@ class BlockExpiryReceiver : BroadcastReceiver() {
             Log.i("BlockExpiryReceiver", "ruleId==-1, returning (no extra)")
             return
         }
-        Log.i("BlockExpiryReceiver", "fetching rule $ruleId")
         CoroutineScope(Dispatchers.IO).launch {
             val rule = blockRepository.getRuleById(ruleId)
             Log.i("BlockExpiryReceiver", "rule=$rule")
