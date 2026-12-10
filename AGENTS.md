@@ -77,6 +77,92 @@ focused tests when introducing logic that can be tested independently. For UI
 or Android-framework behavior, verify on an AVD when practical. Do not claim a
 test or emulator check that was not actually run.
 
+## AVD and ADB UI debugging
+
+The app package is `pl.septicwolf818.calltamer`. Start by identifying the
+connected emulator; add `-s <serial>` to ADB commands when more than one device
+is connected:
+
+```sh
+adb devices -l
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell am start -n pl.septicwolf818.calltamer/.MainActivity
+adb shell dumpsys activity activities | grep ResumedActivity
+```
+
+To restart the app without deleting its data:
+
+```sh
+adb shell am force-stop pl.septicwolf818.calltamer
+adb shell am start -n pl.septicwolf818.calltamer/.MainActivity
+```
+
+Avoid `adb shell pm clear pl.septicwolf818.calltamer` unless a clean app reset
+is specifically intended: it deletes the app's local database, preferences,
+and granted runtime permissions.
+
+To inspect visible Compose/accessibility nodes and their screen bounds, first
+make sure the app is visible and the emulator is awake, then dump and pull the
+UI Automator hierarchy:
+
+```sh
+adb shell uiautomator dump /sdcard/window.xml
+adb pull /sdcard/window.xml /tmp/opencode/window.xml
+```
+
+This verified Python snippet prints the labels and bounds of clickable nodes,
+including labels exposed by child Compose nodes:
+
+```sh
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+
+root = ET.parse("/tmp/opencode/window.xml").getroot()
+for node in root.iter("node"):
+    if node.get("clickable") != "true":
+        continue
+    labels = [
+        child.get("text") or child.get("content-desc")
+        for child in node.iter("node")
+    ]
+    labels = [label for label in labels if label]
+    print(f"labels={labels} bounds={node.get('bounds')}")
+PY
+```
+
+Bounds are physical screen pixels in `[left,top][right,bottom]` form; inspect
+the clickable parent (not just its text child) and tap its center. For example,
+the AVD's “From recent calls” card was reported as `[42,901][1038,1048]`, so its
+center tap is:
+
+```sh
+adb shell input tap 540 974
+```
+
+Other useful input commands:
+
+```sh
+adb shell input text '14155550124'
+adb shell input swipe 500 1800 500 900 400
+adb shell input keyevent KEYCODE_BACK
+adb shell input keyevent KEYCODE_HOME
+adb shell wm size
+adb shell wm density
+```
+
+After an interaction, dump the hierarchy or capture a screenshot to confirm
+that it reached the intended screen. `uiautomator` reports accessibility
+semantics; a Compose element may appear as a clickable parent with text or a
+content description on a child. If an important control has no useful label,
+prefer adding proper accessibility semantics over relying on fixed coordinates.
+
+Capture and pull an emulator screenshot for visual verification with:
+
+```sh
+adb shell screencap -p /sdcard/calltamer.png
+adb pull /sdcard/calltamer.png /tmp/opencode/calltamer.png
+```
+
 ## UI, localization, and screenshot work
 
 - Follow the surrounding Compose/Material 3 patterns. Keep screen rendering in
