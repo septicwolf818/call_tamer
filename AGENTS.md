@@ -66,17 +66,16 @@ Requirements are Java 25+, Android SDK 37, and the Gradle version in
 `gradle/wrapper/gradle-wrapper.properties` (currently documented as Gradle
 9.6.1 in the README).
 
-Run commands from the repository root:
+Run the debug build from the repository root:
 
 ```sh
 ./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest
 ```
 
-Run the unit tests relevant to the change; the project currently has test
-dependencies but no checked-in `app/src/test` or `app/src/androidTest` sources.
-For UI or Android-framework behavior, verify on an AVD when practical. Do not
-claim a test or emulator check that was not actually run.
+There is currently no automated test suite checked into the repository. Add
+focused tests when introducing logic that can be tested independently. For UI
+or Android-framework behavior, verify on an AVD when practical. Do not claim a
+test or emulator check that was not actually run.
 
 ## UI, localization, and screenshot work
 
