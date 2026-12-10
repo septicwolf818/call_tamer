@@ -40,7 +40,6 @@ class BootReceiver : BroadcastReceiver() {
             val pairs = activeRules
                 .filter { it.expiresAt != null }
                 .map { BlockExpiryScheduler.LongPair(it.id, it.expiresAt!!) }
-            Log.i("BootReceiver", "pairs=$pairs")
             expiryScheduler.rescheduleAll(pairs)
             screeningController.syncActiveBlocks(activeRules.size)
         }

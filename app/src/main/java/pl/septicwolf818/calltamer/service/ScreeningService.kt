@@ -25,9 +25,10 @@ import javax.inject.Inject
  * alarm AND the call-screening path keep working through the full background
  * session, including when the user closes the app.
  *
- * `mediaPlayback` is the foreground-service type with no runtime grant requirement
- * (only the FOREGROUND_SERVICE permission, declared in the manifest) and no time
- * limit, so it survives the whole background session.
+ * `phoneCall` is the foreground-service type that matches this app's purpose.
+ * It is a dangerous permission on Android 14+ (API 34), requiring runtime user
+ * consent (requested in the onboarding wizard). It carries no time restriction,
+ * so it survives the whole background session.
  *
  * [ScreeningController] owns the start/stop decision; this service only raises
  * the ongoing foreground notification.
@@ -43,6 +44,9 @@ class ScreeningService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         scope.launch {
             val count = blockRepository.getAllActiveRules().count { it.isActive }
+            // The FGS type is declared in the manifest (android:foregroundServiceType="phoneCall").
+            // The two-arg form reads that declared type, which is lint-clean on all API
+            // levels (the explicit phoneCall constant is only available on API 34+).
             startForeground(
                 NotificationHelper.FGS_NOTIFICATION_ID,
                 notificationHelper.buildScreeningNotification(count)
