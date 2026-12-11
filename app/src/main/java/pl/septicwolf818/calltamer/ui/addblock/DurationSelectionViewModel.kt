@@ -40,7 +40,9 @@ class DurationSelectionViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 phoneNumber = rule.rawNumberDisplay,
                 selectedBehavior = rule.behavior,
-                existingRuleId = ruleId
+                selectedDuration = rule.blockType.toChoice(),
+                existingRuleId = ruleId,
+                customDateMillis = rule.expiresAt
             )
         }
     }
@@ -49,23 +51,29 @@ class DurationSelectionViewModel @Inject constructor(
         _state.value = _state.value.copy(selectedBehavior = behavior)
     }
 
-    fun blockPermanent() {
-        saveBlock(blockType = BlockType.PERMANENT, expiresAt = null)
+    fun selectDuration(choice: DurationChoice) {
+        _state.value = _state.value.copy(selectedDuration = choice)
     }
 
-    fun blockTemporary(durationMinutes: Long) {
-        val expiresAt = Instant.now().plus(Duration.ofMinutes(durationMinutes)).toEpochMilli()
-        saveBlock(blockType = BlockType.TEMPORARY, expiresAt = expiresAt)
+    fun selectCustomDate(millis: Long) {
+        _state.value = _state.value.copy(
+            selectedDuration = DurationChoice.CUSTOM,
+            customDateMillis = millis
+        )
     }
 
-    fun blockUntilTomorrow() {
-        val zone = ZoneId.systemDefault()
-        val tomorrow = ZonedDateTime.now(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
-        saveBlock(blockType = BlockType.TEMPORARY, expiresAt = tomorrow.toEpochMilli())
+    fun clearSelections() {
+        _state.value = _state.value.copy(selectedDuration = null, customDateMillis = null)
     }
 
-    fun blockCustom(expiresAtMillis: Long) {
-        saveBlock(blockType = BlockType.TEMPORARY, expiresAt = expiresAtMillis)
+    /** Creates (or updates) the block from the selected behavior + duration. */
+    fun createBlock() {
+        val current = _state.value
+        if (current.isSaving) return
+        val choice = current.selectedDuration ?: return
+        val expiresAt = choice.toExpiry(current.customDateMillis)
+        val blockType = if (expiresAt == null) BlockType.PERMANENT else BlockType.TEMPORARY
+        saveBlock(blockType = blockType, expiresAt = expiresAt)
     }
 
     private fun saveBlock(blockType: BlockType, expiresAt: Long?) {
@@ -113,5 +121,30 @@ class DurationSelectionViewModel @Inject constructor(
 
             _state.value = _state.value.copy(isSaving = false, saved = true)
         }
+    }
+
+    private fun DurationChoice.toExpiry(customDateMillis: Long?): Long? = when (this) {
+        DurationChoice.TEMP_60 ->
+            Instant.now().plus(Duration.ofMinutes(60L)).toEpochMilli()
+        DurationChoice.TEMP_120 ->
+            Instant.now().plus(Duration.ofMinutes(120L)).toEpochMilli()
+        DurationChoice.TEMP_480 ->
+            Instant.now().plus(Duration.ofMinutes(480L)).toEpochMilli()
+        DurationChoice.UNTIL_TOMORROW -> {
+            val zone = ZoneId.systemDefault()
+            ZonedDateTime.now(zone)
+                .toLocalDate()
+                .plusDays(1)
+                .atStartOfDay(zone)
+                .toInstant()
+                .toEpochMilli()
+        }
+        DurationChoice.CUSTOM -> customDateMillis
+        DurationChoice.PERMANENT -> null
+    }
+
+    private fun BlockType.toChoice(): DurationChoice = when (this) {
+        BlockType.TEMPORARY -> DurationChoice.TEMP_60
+        BlockType.PERMANENT -> DurationChoice.PERMANENT
     }
 }
