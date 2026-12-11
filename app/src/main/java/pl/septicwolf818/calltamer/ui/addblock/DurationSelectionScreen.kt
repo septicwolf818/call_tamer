@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,17 +28,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.text.util.LocalePreferences
+import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -47,6 +50,7 @@ import pl.septicwolf818.calltamer.R
 import pl.septicwolf818.calltamer.data.model.BlockBehavior
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -228,29 +232,64 @@ private fun CustomDateTimePicker(
             DatePicker(state = datePickerState)
         }
     } else {
-        val timePickerState = rememberTimePickerState(
-            initialHour = 12,
-            initialMinute = 0,
-            is24Hour = true
-        )
+        val zone = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zone)
+        var hour24 by remember { mutableIntStateOf(now.hour) }
+        var minute by remember { mutableIntStateOf(now.minute) }
+        val hourCycle = LocalePreferences.getHourCycle(Locale.getDefault())
+        val use12Hour = hourCycle == LocalePreferences.HourCycle.H11 ||
+            hourCycle == LocalePreferences.HourCycle.H12
+
+        val hourDisplay = if (use12Hour) {
+            val display12 = if (hour24 % 12 == 0) 12 else hour24 % 12
+            String.format(Locale.getDefault(), "%d", display12)
+        } else {
+            String.format(Locale.getDefault(), "%02d", hour24)
+        }
+        val minuteDisplay = String.format(Locale.getDefault(), "%02d", minute)
+        val period = if (use12Hour) if (hour24 < 12) "AM" else "PM" else ""
 
         androidx.compose.material3.AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.duration_time_label)) },
-            text = { TimePicker(state = timePickerState) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(Modifier.height(8.dp))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                        TimeValueColumn(
+                            value = hourDisplay,
+                            upDescription = stringResource(R.string.duration_hour_up),
+                            downDescription = stringResource(R.string.duration_hour_down),
+                            onUp = { hour24 = (hour24 + 1) % 24 },
+                            onDown = { hour24 = (hour24 - 1 + 24) % 24 },
+                            suffix = period
+                        )
+                        TimeValueColumn(
+                            value = minuteDisplay,
+                            upDescription = stringResource(R.string.duration_minute_up),
+                            downDescription = stringResource(R.string.duration_minute_down),
+                            onUp = { minute = (minute + 1) % 60 },
+                            onDown = { minute = (minute - 1 + 60) % 60 }
+                        )
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    val dateMillis = selectedDateMillis!!
-                    val localDate = Instant.ofEpochMilli(dateMillis)
-                        .atZone(ZoneId.systemDefault())
-                        .toLocalDate()
-                    val combined = localDate
-                        .atTime(timePickerState.hour, timePickerState.minute)
-                        .atZone(ZoneId.systemDefault())
-                        .toInstant()
-                        .toEpochMilli()
-                    onConfirm(combined)
-                }) {
+                TextButton(
+                    onClick = {
+                        val dateMillis = selectedDateMillis!!
+                        val localDate = Instant.ofEpochMilli(dateMillis)
+                            .atZone(zone)
+                            .toLocalDate()
+                        val combined = localDate
+                            .atTime(hour24, minute)
+                            .atZone(zone)
+                            .toInstant()
+                            .toEpochMilli()
+                        onConfirm(combined)
+                    }
+                ) {
                     Text(stringResource(R.string.duration_confirm))
                 }
             },
@@ -260,5 +299,28 @@ private fun CustomDateTimePicker(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun TimeValueColumn(
+    value: String,
+    upDescription: String,
+    downDescription: String,
+    onUp: () -> Unit,
+    onDown: () -> Unit,
+    suffix: String = ""
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        IconButton(onClick = onUp) {
+            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = upDescription)
+        }
+        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text(value, style = MaterialTheme.typography.headlineMedium)
+            if (suffix.isNotEmpty()) Text(suffix)
+        }
+        IconButton(onClick = onDown) {
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = downDescription)
+        }
     }
 }

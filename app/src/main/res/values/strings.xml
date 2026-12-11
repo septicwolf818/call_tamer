@@ -51,6 +51,10 @@
     <string name="duration_next">Choose time</string>
     <string name="duration_back">Back</string>
     <string name="duration_time_label">Select time</string>
+    <string name="duration_hour_up">Increase hour</string>
+    <string name="duration_hour_down">Decrease hour</string>
+    <string name="duration_minute_up">Increase minute</string>
+    <string name="duration_minute_down">Decrease minute</string>
 
     <!-- Block Detail Screen -->
     <string name="detail_type">Type</string>
