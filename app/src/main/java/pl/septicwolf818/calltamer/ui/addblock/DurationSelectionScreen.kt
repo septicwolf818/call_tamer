@@ -1,5 +1,6 @@
 package pl.septicwolf818.calltamer.ui.addblock
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,12 +39,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.core.text.util.LocalePreferences
-import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.text.util.LocalePreferences
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.septicwolf818.calltamer.R
@@ -51,6 +52,7 @@ import pl.septicwolf818.calltamer.data.model.BlockBehavior
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -63,6 +65,7 @@ fun DurationSelectionScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     LaunchedEffect(phoneNumber) {
         viewModel.setPhoneNumber(phoneNumber)
@@ -75,21 +78,33 @@ fun DurationSelectionScreen(
     }
 
     LaunchedEffect(state.saved) {
-        if (state.saved) onBlockCreated()
+        if (state.saved) {
+            Toast.makeText(
+                context,
+                context.resources.getString(R.string.duration_success),
+                Toast.LENGTH_SHORT
+            ).show()
+            onBlockCreated()
+        }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(stringResource(
-                        if (existingRuleId != null) R.string.title_change_duration
-                        else R.string.title_set_duration
-                    ))
+                    Text(
+                        stringResource(
+                            if (existingRuleId != null) R.string.title_change_duration
+                            else R.string.title_set_duration
+                        )
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.nav_back)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -106,7 +121,9 @@ fun DurationSelectionScreen(
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -120,10 +137,15 @@ fun DurationSelectionScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.duration_behavior_label), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        stringResource(R.string.duration_behavior_label),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
@@ -144,21 +166,50 @@ fun DurationSelectionScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.duration_label), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        stringResource(R.string.duration_label),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                     Spacer(Modifier.height(12.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        AssistChip(onClick = { viewModel.blockTemporary(60) }, label = { Text(stringResource(R.string.duration_1h)) })
-                        AssistChip(onClick = { viewModel.blockTemporary(120) }, label = { Text(stringResource(R.string.duration_2h)) })
-                        AssistChip(onClick = { viewModel.blockTemporary(480) }, label = { Text(stringResource(R.string.duration_8h)) })
-                        AssistChip(onClick = { viewModel.blockUntilTomorrow() }, label = { Text(stringResource(R.string.duration_until_tomorrow)) })
-                        AssistChip(onClick = { showDatePicker = true }, label = { Text(stringResource(R.string.duration_custom)) })
-                        AssistChip(onClick = { viewModel.blockPermanent() }, label = { Text(stringResource(R.string.duration_permanent)) })
+                        FilterChip(
+                            selected = state.selectedDuration == DurationChoice.TEMP_60,
+                            onClick = { viewModel.selectDuration(DurationChoice.TEMP_60) },
+                            label = { Text(stringResource(R.string.duration_1h)) }
+                        )
+                        FilterChip(
+                            selected = state.selectedDuration == DurationChoice.TEMP_120,
+                            onClick = { viewModel.selectDuration(DurationChoice.TEMP_120) },
+                            label = { Text(stringResource(R.string.duration_2h)) }
+                        )
+                        FilterChip(
+                            selected = state.selectedDuration == DurationChoice.TEMP_480,
+                            onClick = { viewModel.selectDuration(DurationChoice.TEMP_480) },
+                            label = { Text(stringResource(R.string.duration_8h)) }
+                        )
+                        FilterChip(
+                            selected = state.selectedDuration == DurationChoice.UNTIL_TOMORROW,
+                            onClick = { viewModel.selectDuration(DurationChoice.UNTIL_TOMORROW) },
+                            label = { Text(stringResource(R.string.duration_until_tomorrow)) }
+                        )
+                        FilterChip(
+                            selected = state.selectedDuration == DurationChoice.CUSTOM,
+                            onClick = { showDatePicker = true },
+                            label = { Text(stringResource(R.string.duration_custom)) }
+                        )
+                        FilterChip(
+                            selected = state.selectedDuration == DurationChoice.PERMANENT,
+                            onClick = { viewModel.selectDuration(DurationChoice.PERMANENT) },
+                            label = { Text(stringResource(R.string.duration_permanent)) }
+                        )
                     }
                 }
             }
@@ -168,34 +219,38 @@ fun DurationSelectionScreen(
             if (state.isSaving) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
                 ) {
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
-                        Text(stringResource(R.string.duration_saving), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.duration_saving),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
             }
 
-            if (state.saved) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                ) {
-                    Text(
-                        text = stringResource(R.string.duration_success),
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+            Spacer(Modifier.weight(1f))
+
+            Button(
+                enabled = state.selectedDuration != null && !state.isSaving,
+                onClick = { viewModel.createBlock() },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(R.string.duration_create),
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         }
 
         if (showDatePicker) {
             CustomDateTimePicker(
                 onConfirm = { millis ->
-                    viewModel.blockCustom(millis)
+                    viewModel.selectCustomDate(millis)
                     showDatePicker = false
                 },
                 onDismiss = { showDatePicker = false }
@@ -237,8 +292,9 @@ private fun CustomDateTimePicker(
         var hour24 by remember { mutableIntStateOf(now.hour) }
         var minute by remember { mutableIntStateOf(now.minute) }
         val hourCycle = LocalePreferences.getHourCycle(Locale.getDefault())
-        val use12Hour = hourCycle == LocalePreferences.HourCycle.H11 ||
-            hourCycle == LocalePreferences.HourCycle.H12
+        val use12Hour =
+            hourCycle == LocalePreferences.HourCycle.H11 ||
+                hourCycle == LocalePreferences.HourCycle.H12
 
         val hourDisplay = if (use12Hour) {
             val display12 = if (hour24 % 12 == 0) 12 else hour24 % 12
@@ -278,8 +334,7 @@ private fun CustomDateTimePicker(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val dateMillis = selectedDateMillis!!
-                        val localDate = Instant.ofEpochMilli(dateMillis)
+                        val localDate = Instant.ofEpochMilli(selectedDateMillis!!)
                             .atZone(zone)
                             .toLocalDate()
                         val combined = localDate

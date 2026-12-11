@@ -38,6 +38,7 @@
     <string name="duration_silence">Wycisz</string>
     <string name="duration_label">Czas blokady:</string>
     <string name="duration_saving">Tworzenie blokady…</string>
+    <string name="duration_create">Utwórz</string>
     <string name="duration_1h">1 godzina</string>
     <string name="duration_2h">2 godziny</string>
     <string name="duration_8h">8 godzin</string>
