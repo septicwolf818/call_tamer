@@ -82,14 +82,12 @@ test or emulator check that was not actually run.
 ### Launching the AVD
 
 The project's reference device is the **`Medium_Phone_API_36.0`** AVD
-(displayname "Medium Phone API 36.0"), defined in
-`~/.android/avd/Medium_Phone.avd/`. It is a 2400×4320 / 400dpi portrait
-phone, API 36, x86_64, Google Play image, with 2 GB of RAM. The emulator
-binary lives at `$ANDROID_HOME/emulator/emulator`
-(`/home/rafal/Android/Sdk/emulator/emulator` in this environment).
+(displayname "Medium Phone API 36.0"): a 2400×4320 / 400dpi portrait phone,
+API 36, x86_64, Google Play image, with 2 GB of RAM. The emulator binary is the
+standard `emulator` on the `ANDROID_HOME` path
+(`$ANDROID_HOME/emulator/emulator`).
 
-Start the AVD on a known ADB port with the parameters recorded in the AVD's
-`emu-launch-params.txt`:
+Start the AVD on a known ADB port:
 
 ```sh
 $ANDROID_HOME/emulator/emulator \
@@ -99,9 +97,8 @@ $ANDROID_HOME/emulator/emulator \
   -no-snapshot
 ```
 
-`-no-snapshot` forces a cold boot on launch; the AVD config sets
-`saveOnExit = true` in `quickbootChoice.ini`, so it saves a snapshot when
-stopped. The chosen `-port 5555` maps to the ADB serial
+`-no-audio` skips audio (not needed for UI testing). `-no-snapshot` forces a
+cold boot on launch. The chosen `-port 5555` maps to the ADB serial
 `emulator-5555`, which is the `-s` value to use in every ADB command below
 while only that one device is running. If a second device is connected,
 identify the right one with `adb devices -l` and add the matching
@@ -111,7 +108,6 @@ Before using ADB, wait for the AVD to finish booting and become awake:
 
 ```sh
 adb -s emulator-5555 devices -l
-adb -s emulator-5555 emulators -list
 adb -s emulator-5555 shell input keyevent KEYCODE_WAKEUP
 adb -s emulator-5555 shell getprop sys.boot_completed
 ```
