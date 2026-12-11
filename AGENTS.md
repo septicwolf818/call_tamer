@@ -81,30 +81,27 @@ test or emulator check that was not actually run.
 
 ### Launching the AVD
 
-The project's reference device is the **`Medium_Phone_API_36.0`** AVD
-(displayname "Medium Phone API 36.0"): a 2400×4320 / 400dpi portrait phone,
-API 36, x86_64, Google Play image, with 2 GB of RAM. The emulator binary is the
-standard `emulator` on the `ANDROID_HOME` path
-(`$ANDROID_HOME/emulator/emulator`).
+Use the project's reference device, a medium-size phone running API 36 (x86_64).
+If the AVD is missing on the working machine, create it with that profile via
+the Android Studio device manager or `avdmanager create avd`.
 
-Start the AVD on a known ADB port:
+Start the emulator with the device and a fixed ADB port:
 
 ```sh
-$ANDROID_HOME/emulator/emulator \
+emulator \
   -avd Medium_Phone_API_36.0 \
   -no-audio \
   -port 5555 \
   -no-snapshot
 ```
 
-`-no-audio` skips audio (not needed for UI testing). `-no-snapshot` forces a
-cold boot on launch. The chosen `-port 5555` maps to the ADB serial
-`emulator-5555`, which is the `-s` value to use in every ADB command below
-while only that one device is running. If a second device is connected,
-identify the right one with `adb devices -l` and add the matching
-`-s <serial>`.
+`emulator` is the standard Android SDK command (on `PATH` once the SDK is
+installed). `-no-audio` skips audio; `-no-snapshot` forces a cold boot. The
+`-port 5555` maps to the ADB serial `emulator-5555`, which is the `-s` value
+for every ADB command below when only this device is running. With multiple
+devices connected, pick the correct serial from `adb devices -l`.
 
-Before using ADB, wait for the AVD to finish booting and become awake:
+Before using ADB, wait for boot and make the device awake:
 
 ```sh
 adb -s emulator-5555 devices -l
@@ -112,12 +109,12 @@ adb -s emulator-5555 shell input keyevent KEYCODE_WAKEUP
 adb -s emulator-5555 shell getprop sys.boot_completed
 ```
 
-The last command prints `1` once Android has finished booting; loop or poll
-it until it does.
+The last command prints `1` once Android has finished booting; poll it until it
+does.
 
 Stop the AVD with `emulator -avd Medium_Phone_API_36.0 -kill` or the Android
-Studio device panel; never delete it (the data partition and installed app
-persist across runs).
+Studio device panel. The data partition and installed app persist across runs,
+so the device does not need to be recreated.
 
 ### Identifying the running app
 
