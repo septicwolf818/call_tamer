@@ -38,6 +38,7 @@
     <string name="duration_silence">Silence</string>
     <string name="duration_label">Duration:</string>
     <string name="duration_saving">Creating block…</string>
+    <string name="duration_create">Create</string>
     <string name="duration_1h">1 hour</string>
     <string name="duration_2h">2 hours</string>
     <string name="duration_8h">8 hours</string>
