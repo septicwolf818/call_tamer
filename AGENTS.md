@@ -79,6 +79,52 @@ test or emulator check that was not actually run.
 
 ## AVD and ADB UI debugging
 
+### Launching the AVD
+
+The project's reference device is the **`Medium_Phone_API_36.0`** AVD
+(displayname "Medium Phone API 36.0"), defined in
+`~/.android/avd/Medium_Phone.avd/`. It is a 2400×4320 / 400dpi portrait
+phone, API 36, x86_64, Google Play image, with 2 GB of RAM. The emulator
+binary lives at `$ANDROID_HOME/emulator/emulator`
+(`/home/rafal/Android/Sdk/emulator/emulator` in this environment).
+
+Start the AVD on a known ADB port with the parameters recorded in the AVD's
+`emu-launch-params.txt`:
+
+```sh
+$ANDROID_HOME/emulator/emulator \
+  -avd Medium_Phone_API_36.0 \
+  -no-audio \
+  -port 5555 \
+  -no-snapshot
+```
+
+`-no-snapshot` forces a cold boot on launch; the AVD config sets
+`saveOnExit = true` in `quickbootChoice.ini`, so it saves a snapshot when
+stopped. The chosen `-port 5555` maps to the ADB serial
+`emulator-5555`, which is the `-s` value to use in every ADB command below
+while only that one device is running. If a second device is connected,
+identify the right one with `adb devices -l` and add the matching
+`-s <serial>`.
+
+Before using ADB, wait for the AVD to finish booting and become awake:
+
+```sh
+adb -s emulator-5555 devices -l
+adb -s emulator-5555 emulators -list
+adb -s emulator-5555 shell input keyevent KEYCODE_WAKEUP
+adb -s emulator-5555 shell getprop sys.boot_completed
+```
+
+The last command prints `1` once Android has finished booting; loop or poll
+it until it does.
+
+Stop the AVD with `emulator -avd Medium_Phone_API_36.0 -kill` or the Android
+Studio device panel; never delete it (the data partition and installed app
+persist across runs).
+
+### Identifying the running app
+
 The app package is `pl.septicwolf818.calltamer`. Start by identifying the
 connected emulator; add `-s <serial>` to ADB commands when more than one device
 is connected:
