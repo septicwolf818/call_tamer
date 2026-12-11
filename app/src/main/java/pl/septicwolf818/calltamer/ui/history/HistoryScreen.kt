@@ -1,5 +1,6 @@
 package pl.septicwolf818.calltamer.ui.history
 
+import android.app.LocaleManager
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -51,8 +52,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.septicwolf818.calltamer.R
 import pl.septicwolf818.calltamer.data.model.CallAction
+import pl.septicwolf818.calltamer.domain.PhoneNumberDisplayFormatter
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +68,14 @@ fun HistoryScreen(
     val entries = uiState.entries
     val stats = uiState.stats
     val context = LocalContext.current
+    val phoneNumberRegionIso = remember(context) {
+        context.getSystemService(LocaleManager::class.java)
+            .systemLocales
+            .get(0)
+            ?.country
+            .orEmpty()
+            .ifBlank { Locale.getDefault().country }
+    }
     var query by remember { mutableStateOf("") }
     var showClearConfirm by remember { mutableStateOf(false) }
 
@@ -144,6 +155,7 @@ fun HistoryScreen(
                     items(filteredEntries, key = { it.entry.id }) { model ->
                         HistoryCard(
                             model = model,
+                            phoneNumberRegionIso = phoneNumberRegionIso,
                             onBlock = { onBlockNumber(model.entry.phoneNumberNormalized) },
                             onCall = {
                                 val intent = Intent(
@@ -221,6 +233,7 @@ private fun StatItem(label: String, value: Int, modifier: Modifier = Modifier) {
 @Composable
 private fun HistoryCard(
     model: HistoryEntryUiModel,
+    phoneNumberRegionIso: String,
     onBlock: () -> Unit,
     onCall: () -> Unit
 ) {
@@ -228,6 +241,9 @@ private fun HistoryCard(
     val locale = LocalConfiguration.current.locales[0]
     val pattern = stringResource(R.string.date_format_history)
     val dateFormat = remember(locale, pattern) { SimpleDateFormat(pattern, locale) }
+    val displayNumber = remember(entry.phoneNumberNormalized, phoneNumberRegionIso) {
+        PhoneNumberDisplayFormatter.format(entry.phoneNumberNormalized, phoneNumberRegionIso)
+    }
     val actionLabel = when (entry.action) {
         CallAction.REJECTED -> stringResource(R.string.history_rejected)
         CallAction.SILENCED -> stringResource(R.string.history_silenced)
@@ -251,7 +267,7 @@ private fun HistoryCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = entry.contactName ?: entry.phoneNumberNormalized,
+                    text = entry.contactName ?: displayNumber,
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
