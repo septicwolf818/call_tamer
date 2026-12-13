@@ -60,7 +60,10 @@ data class CallLogEntry(
     val number: String,
     val name: String?,
     val date: Long
-)
+) {
+    val displayTitle: String
+        get() = name?.takeIf { it.isNotBlank() } ?: number
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -336,7 +339,7 @@ private fun CallLogItem(entry: CallLogEntry, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = entry.name ?: entry.number,
+                text = entry.displayTitle,
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
@@ -368,8 +371,10 @@ private suspend fun queryCallLog(contentResolver: ContentResolver): List<CallLog
             val dateCol = c.getColumnIndex(CallLog.Calls.DATE)
             var count = 0
             while (c.moveToNext() && count < 50) {
-                val number = c.getString(numberCol) ?: ""
+                val number = c.getString(numberCol)?.trim().orEmpty()
                 val name = c.getString(nameCol)
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
                 val date = c.getLong(dateCol)
                 if (number.isNotBlank()) {
                     entries.add(CallLogEntry(number = number, name = name, date = date))
