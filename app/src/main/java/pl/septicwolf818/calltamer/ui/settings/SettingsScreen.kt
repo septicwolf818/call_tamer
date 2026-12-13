@@ -30,6 +30,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -61,6 +62,7 @@ fun SettingsScreen(
     val notifyRejectedCalls by viewModel.notifyRejectedCalls.collectAsStateWithLifecycle()
     val notifySilencedCalls by viewModel.notifySilencedCalls.collectAsStateWithLifecycle()
     val notifyBlockExpiry by viewModel.notifyBlockExpiry.collectAsStateWithLifecycle()
+    val allNotificationsEnabled by viewModel.allNotificationsEnabled.collectAsStateWithLifecycle()
     val activeBlockCount by viewModel.activeBlockCount.collectAsStateWithLifecycle()
     val isIgnoringBatteryOptimizations by viewModel.isIgnoringBatteryOptimizations.collectAsStateWithLifecycle()
     val hasPhoneCallFgsPermission by viewModel.hasPhoneCallFgsPermission.collectAsStateWithLifecycle()
@@ -76,7 +78,6 @@ fun SettingsScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.checkRoleStatus()
-                viewModel.refreshNotificationChannels()
                 viewModel.refreshBatteryOptimizationStatus()
                 viewModel.refreshPhoneCallFgsPermission()
             }
@@ -122,6 +123,7 @@ fun SettingsScreen(
             LanguageSection(viewModel)
             Spacer(Modifier.height(16.dp))
             NotifySection(
+                allNotificationsEnabled = allNotificationsEnabled,
                 notifyRejectedCalls = notifyRejectedCalls,
                 notifySilencedCalls = notifySilencedCalls,
                 notifyBlockExpiry = notifyBlockExpiry,
@@ -312,6 +314,7 @@ private fun LanguageSection(viewModel: SettingsViewModel) {
 
 @Composable
 private fun NotifySection(
+    allNotificationsEnabled: Boolean,
     notifyRejectedCalls: Boolean,
     notifySilencedCalls: Boolean,
     notifyBlockExpiry: Boolean,
@@ -319,20 +322,37 @@ private fun NotifySection(
 ) {
     SettingsSection(title = stringResource(R.string.settings_notify_title)) {
         SwitchSettingRow(
+            label = stringResource(R.string.settings_notify_all_desc),
+            checked = allNotificationsEnabled,
+            onCheckedChange = viewModel::setAllNotificationsEnabled
+        )
+        SwitchSettingRow(
             label = stringResource(R.string.settings_notify_rejected_desc),
             checked = notifyRejectedCalls,
-            onCheckedChange = { viewModel.setNotifyRejectedCalls(it) }
+            onCheckedChange = viewModel::setNotifyRejectedCalls
         )
         SwitchSettingRow(
             label = stringResource(R.string.settings_notify_silenced_desc),
             checked = notifySilencedCalls,
-            onCheckedChange = { viewModel.setNotifySilencedCalls(it) }
+            onCheckedChange = viewModel::setNotifySilencedCalls
         )
         SwitchSettingRow(
             label = stringResource(R.string.settings_notify_expiry_desc),
             checked = notifyBlockExpiry,
-            onCheckedChange = { viewModel.setNotifyBlockExpiry(it) }
+            onCheckedChange = viewModel::setNotifyBlockExpiry
         )
+        Text(
+            text = stringResource(R.string.settings_notify_system_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+        TextButton(
+            onClick = viewModel::openNotificationSettings,
+            modifier = Modifier.padding(horizontal = 8.dp)
+        ) {
+            Text(stringResource(R.string.settings_notify_system_settings))
+        }
     }
 }
 

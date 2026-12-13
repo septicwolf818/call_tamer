@@ -147,9 +147,12 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_polish">Polish</string>
     <string name="settings_notify_title">Notifications</string>
+    <string name="settings_notify_all_desc">All notifications</string>
     <string name="settings_notify_rejected_desc">Rejected calls</string>
     <string name="settings_notify_silenced_desc">Silenced calls</string>
     <string name="settings_notify_expiry_desc">Block expiry</string>
+    <string name="settings_notify_system_note">These switches control what CallTamer posts. Android settings can also block notifications by category or for the whole app.</string>
+    <string name="settings_notify_system_settings">Android notification settings</string>
     <string name="settings_summary_title">Active blocks</string>
     <string name="settings_summary_active">%1$d number(s) currently blocked</string>
     <string name="settings_summary_empty">No active blocks</string>
