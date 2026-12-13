@@ -44,7 +44,7 @@ Captured on an Android virtual device with the app set to English and the light 
   <tr>
     <td align="center"><img src="screenshots/recent_calls.png" width="220" alt="Choose a number from recent calls"><br><sub>Pick from recent calls</sub></td>
     <td align="center"><img src="screenshots/history.png" width="220" alt="Recent call history with activity stats"><br><sub>Call history</sub></td>
-    <td align="center"><img src="screenshots/settings.png" width="220" alt="Settings with light theme and English selected"><br><sub>Light theme &amp; language</sub></td>
+    <td align="center"><img src="screenshots/settings.png" width="220" alt="In-app notification switches and Android notification settings link"><br><sub>Notification controls</sub></td>
   </tr>
 </table>
 
@@ -58,7 +58,7 @@ Captured on an Android virtual device with the app set to English and the light 
 ## Settings
 
 - **Call screening role** - view or change which app is set as the default caller ID and spam handler.
-- **Notifications** - turn notifications on or off for rejected calls, silenced calls, and block expiries.
+- **Notifications** - use the master or individual in-app switches; Android's notification settings can independently block notifications by category or for the whole app.
 - **Background operation** - allow CallTamer to run in the background so it never misses a call.
 - **Theme and language** - choose a light or dark theme and your preferred language.
 - **Active blocks summary** - see at a glance how many numbers are currently blocked.
