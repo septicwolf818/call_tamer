@@ -1,27 +1,26 @@
 package pl.septicwolf818.calltamer.service
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import pl.septicwolf818.calltamer.MainActivity
 import pl.septicwolf818.calltamer.R
 import pl.septicwolf818.calltamer.data.model.BlockBehavior
+import pl.septicwolf818.calltamer.data.preferences.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class NotificationHelper @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val settingsRepository: SettingsRepository
 ) {
     companion object {
         const val CHANNEL_EXPIRY = "block_expiry"
@@ -63,37 +62,16 @@ class NotificationHelper @Inject constructor(
             context.getString(R.string.notification_channel_screening_desc))
     }
 
-    fun isChannelEnabled(channelId: String): Boolean {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        return manager.getNotificationChannel(channelId)?.importance
-            ?.takeIf { it != NotificationManager.IMPORTANCE_NONE } != null
-    }
-
-    fun setChannelEnabled(channelId: String, enabled: Boolean) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channel = manager.getNotificationChannel(channelId) ?: return
-        channel.importance = if (enabled) {
-            defaultImportances[channelId] ?: NotificationManager.IMPORTANCE_DEFAULT
-        } else {
-            NotificationManager.IMPORTANCE_NONE
-        }
-        manager.createNotificationChannel(channel)
-    }
-
     private fun createChannel(id: String, name: String, description: String) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val existing = manager.getNotificationChannel(id)
-        if (existing != null && existing.name != name) {
-            manager.deleteNotificationChannel(id)
-        }
-        if (manager.getNotificationChannel(id) == null) {
-            val importance = defaultImportances[id] ?: NotificationManager.IMPORTANCE_LOW
-            manager.createNotificationChannel(
-                NotificationChannel(id, name, importance).apply {
-                    this.description = description
-                }
-            )
-        }
+        val importance = defaultImportances[id] ?: NotificationManager.IMPORTANCE_LOW
+        // Creating a channel repeatedly is safe: Android preserves the user's
+        // channel settings. Never change importance to represent an in-app toggle.
+        manager.createNotificationChannel(
+            NotificationChannel(id, name, importance).apply {
+                this.description = description
+            }
+        )
     }
 
     fun buildScreeningNotification(count: Int): Notification {
@@ -127,9 +105,14 @@ class NotificationHelper @Inject constructor(
     }
 
     fun notifyCallBlocked(ruleId: Long, displayName: String, behavior: BlockBehavior) {
-        if (!notificationsEnabled()) return
-
         val rejected = behavior == BlockBehavior.REJECT
+        val shouldNotify = if (rejected) {
+            settingsRepository.notifyRejectedCalls.value
+        } else {
+            settingsRepository.notifySilencedCalls.value
+        }
+        if (!notificationsEnabled() || !shouldNotify) return
+
         val channel = if (rejected) CHANNEL_BLOCKED_REJECT else CHANNEL_BLOCKED_SILENCED
         val title = if (rejected) {
             context.getString(R.string.notification_blocked_title)
@@ -163,6 +146,8 @@ class NotificationHelper @Inject constructor(
     }
 
     fun notifyBlockExpired(ruleId: Long, numberDisplay: String) {
+        if (!notificationsEnabled() || !settingsRepository.notifyBlockExpiry.value) return
+
         val notification = NotificationCompat.Builder(context, CHANNEL_EXPIRY)
             .setSmallIcon(R.drawable.ic_stat_blocked)
             .setContentTitle(context.getString(R.string.notification_block_expired_title))
@@ -176,12 +161,9 @@ class NotificationHelper @Inject constructor(
     }
 
     private fun notificationsEnabled(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
-        } else {
-            NotificationManagerCompat.from(context).areNotificationsEnabled()
-        }
+        // Includes the runtime permission on Android 13+ and the app-wide
+        // notification switch in system settings.
+        return NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
     private fun unblockPendingIntent(ruleId: Long): PendingIntent {

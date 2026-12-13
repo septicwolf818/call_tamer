@@ -150,9 +150,12 @@
     <string name="settings_language_english">Angielski</string>
     <string name="settings_language_polish">Polski</string>
     <string name="settings_notify_title">Powiadomienia</string>
+    <string name="settings_notify_all_desc">Wszystkie powiadomienia</string>
     <string name="settings_notify_rejected_desc">Odrzucone połączenia</string>
     <string name="settings_notify_silenced_desc">Wyciszone połączenia</string>
     <string name="settings_notify_expiry_desc">Wygaśnięcie blokady</string>
+    <string name="settings_notify_system_note">Ustawienia powiadomień Androida mogą również wyciszyć te kategorie.</string>
+    <string name="settings_notify_system_settings">Ustawienia powiadomień systemowych</string>
     <string name="settings_summary_title">Aktywne blokady</string>
     <string name="settings_summary_active">%1$d numer(y) obecnie zablokowany(e)</string>
     <string name="settings_summary_empty">Brak aktywnych blokad</string>
