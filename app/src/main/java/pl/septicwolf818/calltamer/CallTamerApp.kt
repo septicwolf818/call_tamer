@@ -3,6 +3,7 @@ package pl.septicwolf818.calltamer
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 import pl.septicwolf818.calltamer.data.repository.BlockRepository
+import pl.septicwolf818.calltamer.service.NotificationHelper
 import pl.septicwolf818.calltamer.service.ScreeningController
 import pl.septicwolf818.calltamer.worker.ExpiryReconciliationWorker
 import androidx.hilt.work.HiltWorkerFactory
@@ -21,6 +22,9 @@ class CallTamerApp : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var blockRepository: BlockRepository
     @Inject lateinit var screeningController: ScreeningController
+    // Create notification channels at app startup so Android's notification
+    // settings can show them before the screening role/service is activated.
+    @Inject lateinit var notificationHelper: NotificationHelper
 
     private val appScope = CoroutineScope(Dispatchers.Main)
 
