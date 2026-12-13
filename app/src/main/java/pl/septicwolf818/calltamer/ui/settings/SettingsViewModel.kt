@@ -23,28 +23,29 @@ import pl.septicwolf818.calltamer.data.preferences.AppLanguage
 import pl.septicwolf818.calltamer.data.preferences.SettingsRepository
 import pl.septicwolf818.calltamer.data.preferences.ThemeMode
 import pl.septicwolf818.calltamer.data.repository.BlockRepository
-import pl.septicwolf818.calltamer.service.NotificationHelper
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
-    private val blockRepository: BlockRepository,
-    private val notificationHelper: NotificationHelper
+    private val blockRepository: BlockRepository
 ) : ViewModel() {
 
     private val _isScreenRoleHeld = MutableStateFlow(false)
     val isScreenRoleHeld: StateFlow<Boolean> = _isScreenRoleHeld.asStateFlow()
 
-    private val _notifyRejectedCalls = MutableStateFlow(false)
-    val notifyRejectedCalls: StateFlow<Boolean> = _notifyRejectedCalls.asStateFlow()
-
-    private val _notifySilencedCalls = MutableStateFlow(false)
-    val notifySilencedCalls: StateFlow<Boolean> = _notifySilencedCalls.asStateFlow()
-
-    private val _notifyBlockExpiry = MutableStateFlow(false)
-    val notifyBlockExpiry: StateFlow<Boolean> = _notifyBlockExpiry.asStateFlow()
+    val notifyRejectedCalls: StateFlow<Boolean> = settingsRepository.notifyRejectedCalls
+    val notifySilencedCalls: StateFlow<Boolean> = settingsRepository.notifySilencedCalls
+    val notifyBlockExpiry: StateFlow<Boolean> = settingsRepository.notifyBlockExpiry
+    val allNotificationsEnabled: StateFlow<Boolean> = settingsRepository.allNotificationsEnabled
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = notifyRejectedCalls.value &&
+                notifySilencedCalls.value &&
+                notifyBlockExpiry.value
+        )
 
     private val _isIgnoringBatteryOptimizations = MutableStateFlow(false)
     val isIgnoringBatteryOptimizations: StateFlow<Boolean> =
@@ -69,18 +70,8 @@ class SettingsViewModel @Inject constructor(
 
     init {
         checkRoleStatus()
-        refreshNotificationChannels()
         refreshBatteryOptimizationStatus()
         refreshPhoneCallFgsPermission()
-    }
-
-    fun refreshNotificationChannels() {
-        _notifyRejectedCalls.value =
-            notificationHelper.isChannelEnabled(NotificationHelper.CHANNEL_BLOCKED_REJECT)
-        _notifySilencedCalls.value =
-            notificationHelper.isChannelEnabled(NotificationHelper.CHANNEL_BLOCKED_SILENCED)
-        _notifyBlockExpiry.value =
-            notificationHelper.isChannelEnabled(NotificationHelper.CHANNEL_EXPIRY)
     }
 
     fun checkRoleStatus() {
@@ -95,18 +86,19 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setNotifyRejectedCalls(enabled: Boolean) {
-        notificationHelper.setChannelEnabled(NotificationHelper.CHANNEL_BLOCKED_REJECT, enabled)
-        _notifyRejectedCalls.value = enabled
+        settingsRepository.setNotifyRejectedCalls(enabled)
     }
 
     fun setNotifySilencedCalls(enabled: Boolean) {
-        notificationHelper.setChannelEnabled(NotificationHelper.CHANNEL_BLOCKED_SILENCED, enabled)
-        _notifySilencedCalls.value = enabled
+        settingsRepository.setNotifySilencedCalls(enabled)
     }
 
     fun setNotifyBlockExpiry(enabled: Boolean) {
-        notificationHelper.setChannelEnabled(NotificationHelper.CHANNEL_EXPIRY, enabled)
-        _notifyBlockExpiry.value = enabled
+        settingsRepository.setNotifyBlockExpiry(enabled)
+    }
+
+    fun setAllNotificationsEnabled(enabled: Boolean) {
+        settingsRepository.setAllNotifications(enabled)
     }
 
     fun setLanguage(language: AppLanguage) {
@@ -124,6 +116,14 @@ class SettingsViewModel @Inject constructor(
     fun openAppSettings() {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = android.net.Uri.fromParts("package", context.packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }
+
+    fun openNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
