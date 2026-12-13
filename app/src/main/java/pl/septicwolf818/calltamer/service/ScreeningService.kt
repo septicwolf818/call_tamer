@@ -36,23 +36,49 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ScreeningService : Service() {
 
+    companion object {
+        const val EXTRA_ACTIVE_BLOCK_COUNT =
+            "pl.septicwolf818.calltamer.extra.ACTIVE_BLOCK_COUNT"
+
+        private const val UNKNOWN_ACTIVE_BLOCK_COUNT = -1
+    }
+
     private val scope = CoroutineScope(Dispatchers.Main)
 
     @Inject lateinit var blockRepository: BlockRepository
     @Inject lateinit var notificationHelper: NotificationHelper
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        scope.launch {
-            val count = blockRepository.getAllActiveRules().count { it.isActive }
-            // The FGS type is declared in the manifest (android:foregroundServiceType="phoneCall").
-            // The two-arg form reads that declared type, which is lint-clean on all API
-            // levels (the explicit phoneCall constant is only available on API 34+).
-            startForeground(
-                NotificationHelper.FGS_NOTIFICATION_ID,
-                notificationHelper.buildScreeningNotification(count)
-            )
+        val requestedCount = intent?.getIntExtra(
+            EXTRA_ACTIVE_BLOCK_COUNT,
+            UNKNOWN_ACTIVE_BLOCK_COUNT
+        ) ?: UNKNOWN_ACTIVE_BLOCK_COUNT
+
+        if (requestedCount != UNKNOWN_ACTIVE_BLOCK_COUNT) {
+            updateForegroundNotification(requestedCount, startId)
+        } else {
+            // START_STICKY can restart the service without the original Intent.
+            scope.launch {
+                val count = blockRepository.getAllActiveRules().count { it.isActive }
+                updateForegroundNotification(count, startId)
+            }
         }
         return START_STICKY
+    }
+
+    private fun updateForegroundNotification(activeCount: Int, startId: Int) {
+        if (activeCount < 1) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelfResult(startId)
+            return
+        }
+
+        // Reusing the foreground notification ID replaces its contents in place
+        // when the active-block count changes.
+        startForeground(
+            NotificationHelper.FGS_NOTIFICATION_ID,
+            notificationHelper.buildScreeningNotification(activeCount)
+        )
     }
 
     override fun onBind(intent: Intent?): android.os.IBinder? {
