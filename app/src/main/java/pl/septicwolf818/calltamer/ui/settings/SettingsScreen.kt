@@ -28,9 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -49,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.septicwolf818.calltamer.R
 import pl.septicwolf818.calltamer.data.preferences.AppLanguage
 import pl.septicwolf818.calltamer.data.preferences.ThemeMode
+import pl.septicwolf818.calltamer.service.NotificationHelper
 import pl.septicwolf818.calltamer.ui.role.rememberCallScreeningRoleRequester
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,6 +77,7 @@ fun SettingsScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.checkRoleStatus()
+                viewModel.refreshNotificationSettings()
                 viewModel.refreshBatteryOptimizationStatus()
                 viewModel.refreshPhoneCallFgsPermission()
             }
@@ -321,25 +321,37 @@ private fun NotifySection(
     viewModel: SettingsViewModel
 ) {
     SettingsSection(title = stringResource(R.string.settings_notify_title)) {
-        SwitchSettingRow(
+        NotificationSettingRow(
             label = stringResource(R.string.settings_notify_all_desc),
-            checked = allNotificationsEnabled,
-            onCheckedChange = { viewModel.setAllNotificationsEnabled(it) }
+            enabled = allNotificationsEnabled,
+            onClick = viewModel::openNotificationSettings
         )
-        SwitchSettingRow(
+        NotificationSettingRow(
             label = stringResource(R.string.settings_notify_rejected_desc),
-            checked = notifyRejectedCalls,
-            onCheckedChange = { viewModel.setNotifyRejectedCalls(it) }
+            enabled = notifyRejectedCalls,
+            onClick = {
+                viewModel.openNotificationChannelSettings(
+                    NotificationHelper.CHANNEL_BLOCKED_REJECT
+                )
+            }
         )
-        SwitchSettingRow(
+        NotificationSettingRow(
             label = stringResource(R.string.settings_notify_silenced_desc),
-            checked = notifySilencedCalls,
-            onCheckedChange = { viewModel.setNotifySilencedCalls(it) }
+            enabled = notifySilencedCalls,
+            onClick = {
+                viewModel.openNotificationChannelSettings(
+                    NotificationHelper.CHANNEL_BLOCKED_SILENCED
+                )
+            }
         )
-        SwitchSettingRow(
+        NotificationSettingRow(
             label = stringResource(R.string.settings_notify_expiry_desc),
-            checked = notifyBlockExpiry,
-            onCheckedChange = { viewModel.setNotifyBlockExpiry(it) }
+            enabled = notifyBlockExpiry,
+            onClick = {
+                viewModel.openNotificationChannelSettings(
+                    NotificationHelper.CHANNEL_EXPIRY
+                )
+            }
         )
         Text(
             text = stringResource(R.string.settings_notify_system_note),
@@ -347,38 +359,34 @@ private fun NotifySection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
-        TextButton(
-            onClick = viewModel::openNotificationSettings,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        ) {
-            Text(stringResource(R.string.settings_notify_system_settings))
-        }
     }
 }
 
 @Composable
-private fun SwitchSettingRow(
+private fun NotificationSettingRow(
     label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    enabled: Boolean,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(vertical = 4.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = stringResource(
+                if (enabled) R.string.settings_notify_enabled else R.string.settings_notify_disabled
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

@@ -154,8 +154,9 @@
     <string name="settings_notify_rejected_desc">Odrzucone połączenia</string>
     <string name="settings_notify_silenced_desc">Wyciszone połączenia</string>
     <string name="settings_notify_expiry_desc">Wygaśnięcie blokady</string>
-    <string name="settings_notify_system_note">Ustawienia powiadomień Androida mogą również wyciszyć te kategorie.</string>
-    <string name="settings_notify_system_settings">Ustawienia powiadomień systemowych</string>
+    <string name="settings_notify_system_note">Ustawieniami powiadomień zarządza Android. Dotknij kategorii, aby ją zmienić.</string>
+    <string name="settings_notify_enabled">Włączone</string>
+    <string name="settings_notify_disabled">Wyłączone</string>
     <string name="settings_summary_title">Aktywne blokady</string>
     <string name="settings_summary_active">%1$d numer(y) obecnie zablokowany(e)</string>
     <string name="settings_summary_empty">Brak aktywnych blokad</string>

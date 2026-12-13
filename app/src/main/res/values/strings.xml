@@ -151,8 +151,9 @@
     <string name="settings_notify_rejected_desc">Rejected calls</string>
     <string name="settings_notify_silenced_desc">Silenced calls</string>
     <string name="settings_notify_expiry_desc">Block expiry</string>
-    <string name="settings_notify_system_note">Android notification settings can also mute these categories.</string>
-    <string name="settings_notify_system_settings">System notification settings</string>
+    <string name="settings_notify_system_note">Android manages these notification settings. Tap a category to change it.</string>
+    <string name="settings_notify_enabled">On</string>
+    <string name="settings_notify_disabled">Off</string>
     <string name="settings_summary_title">Active blocks</string>
     <string name="settings_summary_active">%1$d number(s) currently blocked</string>
     <string name="settings_summary_empty">No active blocks</string>

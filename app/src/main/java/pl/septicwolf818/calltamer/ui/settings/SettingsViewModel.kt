@@ -23,30 +23,31 @@ import pl.septicwolf818.calltamer.data.preferences.AppLanguage
 import pl.septicwolf818.calltamer.data.preferences.SettingsRepository
 import pl.septicwolf818.calltamer.data.preferences.ThemeMode
 import pl.septicwolf818.calltamer.data.repository.BlockRepository
+import pl.septicwolf818.calltamer.service.NotificationHelper
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
-    private val blockRepository: BlockRepository
+    private val blockRepository: BlockRepository,
+    private val notificationHelper: NotificationHelper
 ) : ViewModel() {
 
     private val _isScreenRoleHeld = MutableStateFlow(false)
     val isScreenRoleHeld: StateFlow<Boolean> = _isScreenRoleHeld.asStateFlow()
 
-    val notifyRejectedCalls: StateFlow<Boolean> = settingsRepository.notifyRejectedCalls
-    val notifySilencedCalls: StateFlow<Boolean> = settingsRepository.notifySilencedCalls
-    val notifyBlockExpiry: StateFlow<Boolean> = settingsRepository.notifyBlockExpiry
+    private val _notifyRejectedCalls = MutableStateFlow(false)
+    val notifyRejectedCalls: StateFlow<Boolean> = _notifyRejectedCalls.asStateFlow()
 
-    val allNotificationsEnabled: StateFlow<Boolean> = settingsRepository.allNotificationsEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.Eagerly,
-            initialValue = notifyRejectedCalls.value &&
-                notifySilencedCalls.value &&
-                notifyBlockExpiry.value
-        )
+    private val _notifySilencedCalls = MutableStateFlow(false)
+    val notifySilencedCalls: StateFlow<Boolean> = _notifySilencedCalls.asStateFlow()
+
+    private val _notifyBlockExpiry = MutableStateFlow(false)
+    val notifyBlockExpiry: StateFlow<Boolean> = _notifyBlockExpiry.asStateFlow()
+
+    private val _allNotificationsEnabled = MutableStateFlow(false)
+    val allNotificationsEnabled: StateFlow<Boolean> = _allNotificationsEnabled.asStateFlow()
 
     private val _isIgnoringBatteryOptimizations = MutableStateFlow(false)
     val isIgnoringBatteryOptimizations: StateFlow<Boolean> =
@@ -71,8 +72,22 @@ class SettingsViewModel @Inject constructor(
 
     init {
         checkRoleStatus()
+        refreshNotificationSettings()
         refreshBatteryOptimizationStatus()
         refreshPhoneCallFgsPermission()
+    }
+
+    fun refreshNotificationSettings() {
+        _notifyRejectedCalls.value =
+            notificationHelper.isChannelEnabled(NotificationHelper.CHANNEL_BLOCKED_REJECT)
+        _notifySilencedCalls.value =
+            notificationHelper.isChannelEnabled(NotificationHelper.CHANNEL_BLOCKED_SILENCED)
+        _notifyBlockExpiry.value =
+            notificationHelper.isChannelEnabled(NotificationHelper.CHANNEL_EXPIRY)
+        _allNotificationsEnabled.value = notificationHelper.areNotificationsEnabled() &&
+            _notifyRejectedCalls.value &&
+            _notifySilencedCalls.value &&
+            _notifyBlockExpiry.value
     }
 
     fun checkRoleStatus() {
@@ -84,22 +99,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setThemeMode(mode: ThemeMode) {
         settingsRepository.setThemeMode(mode)
-    }
-
-    fun setNotifyRejectedCalls(enabled: Boolean) {
-        settingsRepository.setNotifyRejectedCalls(enabled)
-    }
-
-    fun setNotifySilencedCalls(enabled: Boolean) {
-        settingsRepository.setNotifySilencedCalls(enabled)
-    }
-
-    fun setNotifyBlockExpiry(enabled: Boolean) {
-        settingsRepository.setNotifyBlockExpiry(enabled)
-    }
-
-    fun setAllNotificationsEnabled(enabled: Boolean) {
-        settingsRepository.setAllNotifications(enabled)
     }
 
     fun setLanguage(language: AppLanguage) {
@@ -128,6 +127,10 @@ class SettingsViewModel @Inject constructor(
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
+    }
+
+    fun openNotificationChannelSettings(channelId: String) {
+        notificationHelper.openChannelSettings(channelId)
     }
 
     fun requestIgnoreBatteryOptimizations() {

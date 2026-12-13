@@ -13,14 +13,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import pl.septicwolf818.calltamer.MainActivity
 import pl.septicwolf818.calltamer.R
 import pl.septicwolf818.calltamer.data.model.BlockBehavior
-import pl.septicwolf818.calltamer.data.preferences.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class NotificationHelper @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val settingsRepository: SettingsRepository
+    @ApplicationContext private val context: Context
 ) {
     companion object {
         const val CHANNEL_EXPIRY = "block_expiry"
@@ -74,6 +72,24 @@ class NotificationHelper @Inject constructor(
         )
     }
 
+    fun isChannelEnabled(channelId: String): Boolean {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val importance = manager.getNotificationChannel(channelId)?.importance
+        return importance != null && importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    fun areNotificationsEnabled(): Boolean =
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    fun openChannelSettings(channelId: String) {
+        val intent = Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+            putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, channelId)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }
+
     fun buildScreeningNotification(count: Int): Notification {
         val notification = NotificationCompat.Builder(context, CHANNEL_SCREENING)
             .setSmallIcon(R.drawable.ic_stat_blocked)
@@ -106,12 +122,7 @@ class NotificationHelper @Inject constructor(
 
     fun notifyCallBlocked(ruleId: Long, displayName: String, behavior: BlockBehavior) {
         val rejected = behavior == BlockBehavior.REJECT
-        val shouldNotify = if (rejected) {
-            settingsRepository.notifyRejectedCalls.value
-        } else {
-            settingsRepository.notifySilencedCalls.value
-        }
-        if (!notificationsEnabled() || !shouldNotify) return
+        if (!areNotificationsEnabled()) return
 
         val channel = if (rejected) CHANNEL_BLOCKED_REJECT else CHANNEL_BLOCKED_SILENCED
         val title = if (rejected) {
@@ -146,7 +157,7 @@ class NotificationHelper @Inject constructor(
     }
 
     fun notifyBlockExpired(ruleId: Long, numberDisplay: String) {
-        if (!notificationsEnabled() || !settingsRepository.notifyBlockExpiry.value) return
+        if (!areNotificationsEnabled()) return
 
         val notification = NotificationCompat.Builder(context, CHANNEL_EXPIRY)
             .setSmallIcon(R.drawable.ic_stat_blocked)
@@ -158,12 +169,6 @@ class NotificationHelper @Inject constructor(
             .build()
 
         NotificationManagerCompat.from(context).notify(ruleId.toInt(), notification)
-    }
-
-    private fun notificationsEnabled(): Boolean {
-        // Includes the runtime permission on Android 13+ and the app-wide
-        // notification switch in system settings.
-        return NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
     private fun unblockPendingIntent(ruleId: Long): PendingIntent {
